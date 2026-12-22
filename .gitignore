@@ -1,0 +1,10 @@
+# Allow-list: the game must never end up in this repository
+/*
+!/.gitignore
+!/LICENSE
+!/.github/
+!/README.md
+!/requirements.txt
+!/assets/
+!/osaka.py
+!/patch.py
