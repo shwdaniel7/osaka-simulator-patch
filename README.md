@@ -10,6 +10,10 @@ Osaka loves TV shopping. She buys things and never reads the instructions.
 
 In *Osaka Simulator*, a 2003 desktop game, you look after her room and decide what she buys. This patch translates it into English and fixes it for modern PCs, where her hair sometimes went missing.
 
+<div align="center">
+<img src="assets/tv-ad.png" alt="Osaka sitting in her room while the TV advertises an Iron-Rich Frying Pan for ¥2,200" width="80%">
+</div>
+
 <img src="assets/divider.svg" alt="" width="100%">
 
 ## Today's offers
@@ -23,6 +27,10 @@ In *Osaka Simulator*, a 2003 desktop game, you look after her room and decide wh
 | **English Menus**<br>Also the splash screen, TV caption, ending title and error messages | ~~¥5,300~~ ¥0 |
 
 Voices and songs are still in Japanese.
+
+<div align="center">
+<img src="assets/settings.png" alt="The settings menu in English" width="60%">
+</div>
 
 ## How to order
 
@@ -60,8 +68,8 @@ The patch keeps your original files in `original_jp`, inside the game folder. To
 ## The fine print
 
 - Tested on Windows 10 with an AMD card, at 1920x1080 and 100% scaling. Other scaling settings are untested.
-- I checked the new product names as images, but haven't seen them on the TV in the game yet.
-- Starting in fullscreen works. Switching to it from the settings is untested.
+- I checked all 95 product names as images, but have only seen two of them on the TV in the game.
+- The Lovely Pillow is advertised at ¥4,200 and charged at ¥4,800. The Japanese original does that too, so I left it alone.
 - Your antivirus may complain about `OsakaPatch.exe` or the patched `tsu_han.exe`. The first is a Python script packed into a program, the second is a modified program. You can also run the script yourself, as explained below.
 - If your version of the game is different, the patch stops before changing anything.
 
