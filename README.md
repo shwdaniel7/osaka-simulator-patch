@@ -24,6 +24,7 @@ In *Osaka Simulator*, a 2003 desktop game, you look after her room and decide wh
 | **Monitor-Sized Fullscreen**<br>Runs at your screen's own resolution, where the original stopped at 1280x1024 | ~~¥45,000~~ ¥0 |
 | **4:3 Big Window**<br>1280x960, was 1280x1024 | ~~¥3,400~~ ¥0 |
 | **95 Products You Can Read**<br>From the Kotatsu to the Jintan-Powered Teleporter | ~~¥198,500~~ ¥0 |
+| **Window That Stays on the Screen**<br>The big one used to open with a piece hanging off the edge | ~~¥2,300~~ ¥0 |
 | **English Menus**<br>Also the splash screen, TV caption, ending title and error messages | ~~¥5,300~~ ¥0 |
 
 Voices and songs are still in Japanese.
@@ -55,7 +56,7 @@ Leave the game running. Now and then an ad plays on the TV. Click it to buy the 
 | Shift + left click | Keep zooming |
 | Right click | Open the settings |
 
-In the settings, *Disc / Rect / Full* is the shape of the window. *Hirahira* means "flutter", and turning it off keeps some of the clothes in the closet.
+In the settings, *Bubble / Rect / Full* is the shape of the window. *Hirahira* means "flutter", and turning it off keeps some of the clothes in the closet.
 
 ## Returns
 
@@ -71,6 +72,7 @@ The patch keeps your original files in `original_jp`, inside the game folder. To
 - I checked all 95 product names as images, but have only seen two of them on the TV in the game.
 - The Lovely Pillow is advertised at ¥4,200 and charged at ¥4,800. The Japanese original does that too, so I left it alone.
 - Your antivirus may complain about `OsakaPatch.exe` or the patched `tsu_han.exe`. The first is a Python script packed into a program, the second is a modified program. You can also run the script yourself, as explained below.
+- To check your download, run `Get-FileHash OsakaPatch.exe` in PowerShell. It should match the SHA-256 next to the file on the [release page](../../releases/latest).
 - If your version of the game is different, the patch stops before changing anything.
 
 If something looks wrong, open an issue.
@@ -127,4 +129,4 @@ The controls and the look of this page come from the [fan site](https://osakasim
 
 Patch and translation by [shwdaniel7](https://github.com/shwdaniel7), with help from Claude.
 
-This is an unofficial fan project, not affiliated with hirahira.net or Kiyohiko Azuma. The game and its characters belong to their owners. Please don't upload game files or patched executables here, including in issues.
+This is an unofficial fan project, not affiliated with hirahira.net or Kiyohiko Azuma. The game and its characters belong to their owners. The [MIT license](LICENSE) covers only the code of this patch. Please don't upload game files or patched executables here, including in issues.

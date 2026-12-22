@@ -65,11 +65,11 @@ def config(im):
             (258, 164, 187, 170, 318, "Hirahira", 74), (258, 193, 215, 199, 318, "Sound", 74)):
         d.rectangle((x0, y0, 319 if right == 318 else 170, y1), cream)
         text(im, (right, y), s, 12, red, "rm", w)
-    for y, labels in ((35, ((187, "L"), (210, "M"), (232, "S"), (332, "Off"), (353, "On"))), (75, ((187, "Disc"), (210, "Rect"), (232, "Full")))):
+    for y, labels in ((35, ((187, "L"), (210, "M"), (232, "S"), (332, "Off"), (353, "On"))), (75, ((187, "Bubble"), (210, "Rect"), (232, "Full")))):
         for x, s in labels:
             d.rectangle((x - 7, y - 6, x + 7, y + 6), cream)
         for x, s in labels:
-            text(im, (x, y), s, 10, grey)
+            text(im, (x - 7 if s == "Bubble" else x, y), s, 10, grey)  # too wide to be centred on its button
     for y0, s in ((229, "Money"), (250, "Completion")):
         d.rectangle((113, y0, 153, y0 + 13), cream)
         text(im, (114, y0 + 7), s, 13, red, "lm")
@@ -126,6 +126,14 @@ def patch_exe(exe):
         "8b41188b500c83fa0274238b4808b88002000085c97416b82003000049740eb80005000085d27505b8b0040000c36a00ff1530354e00c3"), 0x50)
     put(exe, 0x5A480, bytes.fromhex("568bf18b06ff5040"), bytes.fromhex(
         "8b41188b500c83fa0274358b480885d27417b8e001000085c97424b85802000049741cb8c0030000c3b88002000085c9740db820030000497405b8b0040000c36a01ff1530354e00c3"), 0x62)
+    # Window position: the game only fixed it when almost all of the window was off screen. Keep all of it inside,
+    # or at least its top left corner when it is bigger than the screen
+    put(exe, 0x27469, bytes.fromhex("84c075208b138b0f"), bytes.fromhex(
+        "84c075156a00ff1530354e002b033b077d028907833f007d06c70700000000").ljust(42, b"\x90"), 42)
+    put(exe, 0x274A9, bytes.fromhex("84c075218b55008b07"), bytes.fromhex(
+        "84c075166a01ff1530354e002b45003b077d028907833f007d06c70700000000").ljust(43, b"\x90"), 43)
+    # Going from Bubble straight to Full skipped the code that removes the bubble shape from the window
+    put(exe, 0x2788D, bytes.fromhex("0f8580000000"), b"\x90" * 6, 6)
     for off, old, new, slot in (  # slot = room up to the next string, NUL included
             (0x106EFC, "// ShaderMode(0:ハードウェア", "// ShaderMode(0:Hardware if available 1:Always software)\n", 80),
             (0x108790, "春日歩の通販生活", "Ayumu's Mail Order", 20),
