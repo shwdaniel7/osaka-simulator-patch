@@ -8,7 +8,7 @@
 
 Osaka loves TV shopping. She buys things and never reads the instructions.
 
-In *Osaka Simulator*, a 2003 desktop game, you look after her room and decide what she buys. This patch translates it into English and fixes it for modern PCs, where her hair sometimes went missing.
+In *Osaka Simulator*, a 2003 desktop game, you look after her room and decide what she buys. This patch translates it into English or Brazilian Portuguese and fixes it for modern PCs, where her hair sometimes went missing.
 
 <div align="center">
 <img src="assets/tv-ad.png" alt="Osaka sitting in her room while the TV advertises an Iron-Rich Frying Pan for ¥2,200" width="80%">
@@ -25,9 +25,10 @@ In *Osaka Simulator*, a 2003 desktop game, you look after her room and decide wh
 | **4:3 Big Window**<br>1280x960, was 1280x1024 | ~~¥3,400~~ ¥0 |
 | **95 Products You Can Read**<br>From the Kotatsu to the Jintan-Powered Teleporter | ~~¥198,500~~ ¥0 |
 | **Window That Stays on the Screen**<br>The big one used to open with a piece hanging off the edge | ~~¥2,300~~ ¥0 |
-| **English Menus**<br>Also the splash screen, TV caption, ending title and error messages | ~~¥5,300~~ ¥0 |
+| **Menus You Can Read Too**<br>Also the splash screen, TV caption, ending title and error messages | ~~¥5,300~~ ¥0 |
+| **Português do Brasil**<br>The whole translation again, for Brazil. The patch asks which one you want | ~~¥7,000~~ ¥0 |
 
-Voices and songs are still in Japanese.
+Voices and songs are still in Japanese. The jokes behind the products are explained in the [product notes](NOTES.md).
 
 <div align="center">
 <img src="assets/settings.png" alt="The settings menu in English" width="60%">
@@ -39,7 +40,7 @@ The game is not in the box. You need your own copy of the last release, the one 
 
 1. Download `OsakaPatch.exe` from the [latest release](../../releases/latest).
 2. Put it in the game folder, next to `tsu_han.exe`.
-3. Close the game and double-click `OsakaPatch.exe`.
+3. Close the game, double-click `OsakaPatch.exe` and pick a language. Run it again whenever you want to switch.
 4. Open `tsu_han.exe`.
 
 The patch doesn't touch your save or your settings.
@@ -69,8 +70,8 @@ The patch keeps your original files in `original_jp`, inside the game folder. To
 ## The fine print
 
 - Tested on Windows 10 with an AMD card, at 1920x1080 and 100% scaling. Other scaling settings are untested.
-- I checked all 95 product names as images, but have only seen two of them on the TV in the game.
-- The Lovely Pillow is advertised at ¥4,200 and charged at ¥4,800. The Japanese original does that too, so I left it alone.
+- I checked all 95 product names as images, but have only seen three of them on the TV in the game. I found no trace of 16 of them in the game's code, so those may never be on sale.
+- Three prices are wrong in the Japanese original, and I left them alone. The Lovely Pillow is advertised at ¥4,200 and costs ¥4,800, the Hard Hat is advertised at ¥3,500 and costs ¥350, and "It's a Hat, na no da" is advertised at ¥5,280 and costs nothing.
 - Your antivirus may complain about `OsakaPatch.exe` or the patched `tsu_han.exe`. The first is a Python script packed into a program, the second is a modified program. You can also run the script yourself, as explained below.
 - To check your download, run `Get-FileHash OsakaPatch.exe` in PowerShell. It should match the SHA-256 next to the file on the [release page](../../releases/latest).
 - If your version of the game is different, the patch stops before changing anything.
@@ -95,7 +96,7 @@ python -m pip install pillow
 python patch.py "C:\path\to\Osaka Simulator"
 ```
 
-To change a translation, edit the text in `patch.py` and run it again. It always starts from the originals.
+Add `--pt` for Portuguese. To change a translation, edit `texts.py` and run it again. It always starts from the originals.
 
 GitHub Actions builds `OsakaPatch.exe` from this code and publishes a new release whenever the patcher changes on `main`.
 

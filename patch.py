@@ -1,9 +1,11 @@
-"""English + modern PC patch for Osaka Simulator. Usage: python patch.py [game folder] [--restore]
+"""Translation + modern PC patch for Osaka Simulator. Usage: python patch.py [game folder] [--en | --pt | --restore]
+OsakaPatch.exe asks for the language when none is given; patch.py uses English.
 Originals are kept in <game>/original_jp and are always the input, so it can be re-run. Needs Pillow and Windows fonts."""
 import hashlib, io, shutil, struct, sys, traceback
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from osaka import BASE, TEX, entries, xor
+from texts import ITEMS, LANGS
 
 FILES = {  # SHA-256 of the original files that get changed
     "tsu_han.exe": "2bdf5be89f1ce01fbf9b5dc034e3ab4ee9c3960f2f508cc968a1a657c1f304d0",
@@ -11,27 +13,7 @@ FILES = {  # SHA-256 of the original files that get changed
     "model/texture02.bin": "9314f5f4ea5544ba4915283c1e6653f392d79a9de3f720352fe18a1eb82f61e4",
     "model/texture03.bin": "fda3a6993ad8f8b5dde5e8a71fe9b29c6d9729335147f893278ee8327b8bd9b7"}
 MANIFEST = "tsu_han.exe.manifest"
-TITLE = "Ayumu Kasuga's Mail-Order Life"
 RED, WHITE = (128, 0, 0), (255, 255, 255)
-
-ITEMS = """Kotatsu|15,800;Body Blade|9,800;Domohorn Twinkle|1,980;Punching Bag|19,800;Bust Enhancer|9,800;Lovely Pillow|4,200
-Sword of Light|7,800;Ginger|45,000;Super Long-Reach Pruner|5,980;Straw Hat|3,200;Nurse Cap|4,900;Feel Like a Maid|5,800
-Black-Rimmed Glasses|2,400;Cat Ears|3,500;Bear Ears|3,500;Bunny Ears|3,500;Asuka Ears|7,000;Kitty Tail|5,000
-Vibration Machine|26,000;High-Sensitivity! Yokai Antenna|4,500;Eyeball Dad|5,300;Magical! Shampoo Hat|1,980;Star★Glasses|2,350
-Android Sensor|29,800;Angel's Cast Halo|14,000;Gray Wings|13,500;Jintan-Powered Teleporter|12,500;Deluxe Kitchen Knife|2,850
-Iron-Rich Frying Pan|2,200;Deep Pot|3,200;Chiyo Pigtails|2,500;Detachable-Handle Pan|3,800;Conga|26,000;Mandarin Orange|350
-La-d-le|1,980;Teacup|2,300;Dad Hat|3,400;Monkey Ears|3,500;Monkey Tail|5,200;It's a Hat, na no da|5,280;Anti-Alien Hat|6,200
-Summer Hat|1,670;Spiral Pigtails|2,450;Hard Hat|3,500;Cool Wind Chime|1,200;Mini Fridge|25,000;Ion Fan|9,800;Manga|580
-Vinyl Pool|3,400;Shaved Ice Maker|15,800;Special Ice Cream|300;Ice Pop|150;Extra-Rich Milk|450;Primeval Meat|2,800
-Melo~n Bread|250;Chunky Anpan|300;Summer Dress|12,800;Teal Hat|4,300;Orange Dress|12,800;Manga Artist's Hat|5,600
-Two-Piece Swimsuit|24,000;Rangefinder Camera|198,500;Sleepy Pajamas|3,200;Red Tracksuit|4,500;Kung Fu Tracksuit|5,600
-Feel Like a Cheerleader|8,500;Yamayuri Uniform|75,000;Magic Academy Uniform|45,300;Easygoing High Uniform|35,000
-Momo Outfit|67,000;Little Devil Outfit|98,500;Tutu|9,800;Leotard|7,500;Pink One-Piece Swimsuit|5,600;Green Bikini|6,500
-Gym Wear: Bloomers|3,780;Gym Wear: Spats|3,500;Brown Bikini|7,500;School Swimsuit|5,600;Exercise Wear|6,980
-Wind-Power Henshin Belt DX|32,000;Little Devil Bat Wings|3,200;Little Devil Bracelet (R)|2,300;Little Devil Choker|4,500
-Red Hood|1,800;Poor Man's Antenna|150;Witch Hat|8,300;Ayanami Ears|7,000;Momo Radar|7,800;Kosmos Headgear|12,500
-Little Devil Pigtails w/ Skulls!|3,000;Ribbon Straight from Heaven|1,600;Actually Amazing Diabolo|5,300
-Moisturizing Ion Dryer|7,500;Little Devil Bracelet (L)|2,300""".replace("\n", ";").split(";")
 
 def text(im, xy, s, size, fill, anchor="mm", width=None, face="trebucbd"):
     """Draw s at xy, shrinking until it fits width."""
@@ -42,8 +24,9 @@ def text(im, xy, s, size, fill, anchor="mm", width=None, face="trebucbd"):
         font = ImageFont.truetype(face + ".ttf", size)
     d.text(xy, s, fill, font, anchor)
 
-def tv_item(im, item):
-    name, price = item.split("|")
+def tv_item(im, item, t):
+    cells = item.split("|")
+    name, price = cells[t["column"]], cells[0].replace(",", t["thousands"])
     a = Image.new("L", im.size)
     text(a, (9, 17), name.replace("★", "*"), 25, 255, "lm", 238, "comicbd")
     text(a, (248, 46), "¥" + price, 28, 255, "rm", None, "ariblk")
@@ -51,58 +34,72 @@ def tv_item(im, item):
     out.putalpha(a)
     return out
 
-def config(im):
+def config(im, t):
     d = ImageDraw.Draw(im)
     cream, red, grey = (255, 245, 217, 255), (207, 103, 110, 255), (150, 142, 145, 255)
     blue, dark = (126, 159, 214, 255), (75, 69, 87, 255)
     d.rectangle((22, 29, 56, 63), blue)
     star = Image.new("RGBA", (60, 60), blue[:3] + (0,))
-    text(star, (30, 30), "Settings", 11, cream, width=43)
+    text(star, (30, 30), t["settings"], 11, cream, width=43)
     star = star.rotate(8, Image.Resampling.BICUBIC)
     im.alpha_composite(star, (7, 16))
-    for x0, y0, y1, y, right, s, w in ((121, 43, 67, 52, 170, "Resolution", 49), (121, 83, 107, 92, 170, "Shape", 49),
-            (258, 43, 67, 52, 318, "Lock position", 74), (258, 83, 107, 92, 318, "Always on top", 74), (258, 131, 154, 138, 318, "Auto camera", 74),
-            (258, 164, 187, 170, 318, "Hirahira", 74), (258, 193, 215, 199, 318, "Sound", 74)):
+    for x0, y0, y1, y, right, s, w in ((121, 43, 67, 52, 170, t["resolution"], 49), (121, 83, 107, 92, 170, t["shape"], 49),
+            (258, 43, 67, 52, 318, t["lock"], 74), (258, 83, 107, 92, 318, t["top"], 74), (258, 131, 154, 138, 318, t["camera"], 74),
+            (258, 164, 187, 170, 318, t["hirahira"], 74), (258, 193, 215, 199, 318, t["sound"], 74)):
         d.rectangle((x0, y0, 319 if right == 318 else 170, y1), cream)
         text(im, (right, y), s, 12, red, "rm", w)
-    for y, labels in ((35, ((187, "L"), (210, "M"), (232, "S"), (332, "Off"), (353, "On"))), (75, ((187, "Bubble"), (210, "Rect"), (232, "Full")))):
-        for x, s in labels:
+    for y, xs, labels in ((35, (187, 210, 232, 332, 353), [(s, 0) for s in t["sizes"] + t["off_on"]]), (75, (187, 210, 232), t["shapes"])):
+        for x in xs:
             d.rectangle((x - 7, y - 6, x + 7, y + 6), cream)
-        for x, s in labels:
-            text(im, (x - 7 if s == "Bubble" else x, y), s, 10, grey)  # too wide to be centred on its button
-    for y0, s in ((229, "Money"), (250, "Completion")):
+        for x, (s, shift) in zip(xs, labels, strict=True):
+            text(im, (x + shift, y), s, 10, grey)
+    for y0, s in ((229, t["money"]), (250, t["completion"])):
         d.rectangle((113, y0, 153, y0 + 13), cream)
         text(im, (114, y0 + 7), s, 13, red, "lm")
-    for box, bg, s, fg in (((428, 13, 474, 27), (255, 183, 99, 255), "initialize", (139, 20, 25, 255)),
-            ((434, 98, 461, 111), (61, 52, 79, 255), "quit", cream), ((440, 180, 464, 193), (207, 83, 98, 255), "ok", cream)):
+    for box, bg, s, fg in (((428, 13, 474, 27), (255, 183, 99, 255), t["initialize"], (139, 20, 25, 255)),
+            ((434, 98, 461, 111), (61, 52, 79, 255), t["quit"], cream), ((440, 180, 464, 193), (207, 83, 98, 255), t["ok"], cream)):
         d.rectangle(box, bg)
         text(im, ((box[0] + box[2]) // 2, (box[1] + box[3]) // 2), s, 11, fg)
     d.rectangle((333, 362, 423, 379), (143, 181, 172, 255))
-    text(im, (334, 370), "Quit game?", 17, dark, "lm", 96)  # the game draws ok/cancel right of x=433
+    text(im, (334, 370), t["quit_question"], 17, dark, "lm", 96)  # the game draws ok/cancel right of x=433
     d.rectangle((328, 435, 433, 484), (202, 215, 174, 255))
-    text(im, (330, 443), "Reset settings", 14, dark, "lm", 102)
-    text(im, (330, 458), "and purchases?", 14, dark, "lm", 102)
-    text(im, (330, 475), "(from next launch)", 11, (115, 116, 113, 255), "lm", 102)
+    text(im, (330, 443), t["reset_question"][0], 14, dark, "lm", 102)
+    text(im, (330, 458), t["reset_question"][1], 14, dark, "lm", 102)
+    text(im, (330, 475), t["reset_question"][2], 11, (115, 116, 113, 255), "lm", 102)
     d.rectangle((207, 491, 226, 511), red[:3] + (0,))  # yen sign that follows the amount
     yen = Image.new("L", im.size)
     text(yen, (216, 503), "¥", 17, 255, "mm", None, "ariblk")
     im.paste(red, mask=yen)
+    # Lit and small buttons are already in English
+    for box, s, old, fg in (((426, 53, 476, 68), t["initialize"], "initialize", (139, 20, 25, 255)), ((434, 138, 461, 152), t["quit"], "quit", cream),
+            ((407, 259, 425, 271), t["confirm"], "ok", WHITE), ((468, 260, 486, 272), t["confirm"], "ok", WHITE), ((408, 309, 426, 321), t["confirm"], "ok", WHITE),
+            ((400, 286, 435, 297), t["cancel"], "cancel", WHITE), ((459, 284, 493, 296), t["cancel"], "cancel", WHITE), ((460, 309, 495, 321), t["cancel"], "cancel", WHITE)):
+        if s != old:
+            d.rectangle(box, im.getpixel(box[:2]))
+            text(im, ((box[0] + box[2]) // 2, (box[1] + box[3]) // 2), s, 11, fg)
+    if t["thousands"] == ".":  # swap the "." and "," used in the amounts
+        point, comma = im.crop((161, 494, 177, 512)), im.crop((177, 494, 193, 512))
+        im.paste(comma, (161, 494))
+        im.paste(point, (177, 494))
     return im
 
-def telop(im):
+def telop(im, t):
     ImageDraw.Draw(im).rectangle((20, 136, 250, 168), RED)
-    text(im, (133, 142), "Ayumu Kasuga's", 25, WHITE)
-    text(im, (133, 168), "Mail-Order Life", 25, WHITE)
+    text(im, (133, 142), t["caption"][0], 25, WHITE, width=236)
+    text(im, (133, 168), t["caption"][1], 25, WHITE, width=236)
     return im
 
-def dial(im):
+def dial(im, t):
     ImageDraw.Draw(im).rectangle((0, 194, 255, 255), RED)
-    text(im, (96, 224), "Money", 60, WHITE, "mm", 176)
+    text(im, (96, 224), t["money"], 60, WHITE, "mm", 176)
+    if t["thousands"] == ".":
+        ImageDraw.Draw(im).rectangle((198, 128, 224, 160), RED)
+        ImageDraw.Draw(im).ellipse((203, 134, 215, 146), WHITE)
     return im
 
-def congratulations(im):
+def congratulations(im, t):
     line = Image.new("RGB", (512, 36))
-    text(line, (256, 18), TITLE, 22, WHITE, face="trebuc")
+    text(line, (256, 18), t["title"], 22, WHITE, face="trebuc")
     # fake the original horizontal motion blur: average of shifted copies
     blur = line.resize((24, 36), Image.Resampling.BOX).resize((512, 36), Image.Resampling.BICUBIC)
     glow = Image.merge("RGB", [c.point(lambda v, k=k: int(v * k)) for c, k in zip(blur.split(), (.25, .45, .55))])
@@ -118,7 +115,7 @@ def put(exe, off, old, new, slot):
     assert len(new) <= slot, (new, slot)
     exe[off:off + slot] = new.ljust(slot, b"\0")
 
-def patch_exe(exe):
+def patch_exe(exe, t):
     # Material copy constructor forgot the transparency field [+0x40] (heap garbage -> invisible body parts)
     put(exe, 0x698B3, b"\x89\x5e\x58", b"\x89\x5e\x40", 3)
     # getWidth/getHeight: fullscreen = GetSystemMetrics (native), large window 1280x960 (4:3) instead of 1280x1024
@@ -136,18 +133,18 @@ def patch_exe(exe):
     put(exe, 0x2788D, bytes.fromhex("0f8580000000"), b"\x90" * 6, 6)
     for off, old, new, slot in (  # slot = room up to the next string, NUL included
             (0x106EFC, "// ShaderMode(0:ハードウェア", "// ShaderMode(0:Hardware if available 1:Always software)\n", 80),
-            (0x108790, "春日歩の通販生活", "Ayumu's Mail Order", 20),
-            (0x1087B4, "起動に失敗", "Failed to start.\n\nThe settings file will be reset.", 57),
-            (0x1087F0, "起動失敗", "Start error", 12),
-            (0x1087FC, "", "Files needed to start could not be loaded.\n\nIf you only have the update patch,\nyou also need the main program.\n\nSee http://www.hirahira.net/", 176)):
+            (0x108790, "春日歩の通販生活", t["window"], 20),
+            (0x1087B4, "起動に失敗", t["start_failed"], 57),
+            (0x1087F0, "起動失敗", t["start_error"], 12),
+            (0x1087FC, "", t["files_missing"], 176)):
         put(exe, off, old.encode("cp932"), new.encode("ascii") + b"\0", slot)
-    put(exe, 0x120990 + exe[0x120990:0x1209B4].index("終了".encode("utf-16le")), "終了(&X)".encode("utf-16le"), "E&xit".encode("utf-16le"), 12)
+    put(exe, 0x120990 + exe[0x120990:0x1209B4].index("終了".encode("utf-16le")), "終了(&X)".encode("utf-16le"), t["tray_exit"].encode("utf-16le"), 12)
     # Splash bitmap: 24bpp bottom-up DIB, stride needs no padding (452 * 3)
     o, n = 0x120EF8 + 40, 452
     im = Image.frombytes("RGB", (n, n), bytes(exe[o:o + n * n * 3]), "raw", "BGR", 0, -1)
     bg = im.getpixel((95, 50))
     ImageDraw.Draw(im).rectangle((23, 84, 167, 104), bg)
-    text(im, (95, 94), "Ayumu's Mail-Order Life", 14, WHITE, width=144)
+    text(im, (95, 94), t["splash"], 14, WHITE, width=144)
     exe[o:o + n * n * 3] = im.tobytes("raw", "BGR", 0, -1)
 
 def find_game(args):
@@ -178,16 +175,17 @@ def restore(game, src):
     (game / MANIFEST).unlink(missing_ok=True)
     print("OK: original Japanese version restored")
 
-def patch(game, src):
+def patch(game, src, lang):
+    t = LANGS[lang]
     backup(game, src)
     exe = bytearray((src / "tsu_han.exe").read_bytes())
     orig, bins, done = bytes(exe), {}, []
     items = iter(ITEMS)
     for tex in ("texture01", "texture02", "texture03"):
         data, out = xor((src / f"model/{tex}.bin").read_bytes(), TEX[tex][1]), b""
-        for t, off, size, name in entries(orig, tex):
+        for entry, off, size, name in entries(orig, tex):
             raw = data[off:off + size]
-            edit = (lambda im: tv_item(im, next(items))) if name.startswith("TV_ITEM") else IMAGES.get(name)
+            edit = (lambda im: tv_item(im, next(items), t)) if name.startswith("TV_ITEM") else (lambda im: IMAGES[name](im, t)) if name in IMAGES else None
             if edit:
                 im = Image.open(io.BytesIO(raw))
                 orientation = im.info["orientation"]
@@ -197,13 +195,13 @@ def patch(game, src):
                 new.save(f, "TGA", compression="tga_rle", orientation=orientation)
                 raw = f.getvalue()
                 done.append((tex, name, new))
-            struct.pack_into("<II", exe, t, len(out), len(raw))
+            struct.pack_into("<II", exe, entry, len(out), len(raw))
             out += raw
         bins[tex] = xor(out, TEX[tex][1])
     assert next(items, None) is None and len(done) == 99, len(done)
-    patch_exe(exe)
+    patch_exe(exe, t)
     # Self-check: re-read the result through the patched tables; untouched entries identical, edited ones decode to what was drawn
-    edited = {(t, n): im for t, n, im in done}
+    edited = {(tex, n): im for tex, n, im in done}
     for tex, blob in bins.items():
         new, old = xor(blob, TEX[tex][1]), xor((src / f"model/{tex}.bin").read_bytes(), TEX[tex][1])
         for (_, o1, s1, n), (_, o2, s2, n2) in zip(entries(exe, tex), entries(orig, tex), strict=True):
@@ -225,17 +223,28 @@ def patch(game, src):
 ''')
     print(f"OK: {len(done)} images translated, exe patched, originals in {src}")
 
+def ask_language():
+    while True:
+        answer = input("Language / Idioma\n  1 = English\n  2 = Português (Brasil)\n> ").strip()
+        if answer in ("1", "2"):
+            return ("en", "pt")[int(answer) - 1]
+
 def main():
-    args = sys.argv[1:]
-    action = restore if "--restore" in args else patch
-    game = find_game([a for a in args if a != "--restore"])
+    flags = {a for a in sys.argv[1:] if a in ("--restore", "--en", "--pt")}
+    game = find_game([a for a in sys.argv[1:] if a not in flags])
     try:
-        action(game, game / "original_jp")
+        if "--restore" in flags:
+            restore(game, game / "original_jp")
+        else:
+            lang = "pt" if "--pt" in flags else "en" if "--en" in flags or not DOUBLE_CLICKED else ask_language()
+            patch(game, game / "original_jp", lang)
     except PermissionError as e:  # copy2 on Windows may leave filename empty
         sys.exit(f"Cannot write {e.filename or 'the game files'}. Close the game, or move it out of Program Files, and try again.")
 
+DOUBLE_CLICKED = getattr(sys, "frozen", False) and sys.stdin.isatty()  # OsakaPatch.exe in its own window
+
 if __name__ == "__main__":
-    if getattr(sys, "frozen", False) and sys.stdin.isatty():  # OsakaPatch.exe: keep the window open after a double click
+    if DOUBLE_CLICKED:  # keep the window open
         code = 0
         try:
             main()

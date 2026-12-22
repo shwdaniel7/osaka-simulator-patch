@@ -3,7 +3,7 @@ name: Release
 on:
   push:
     branches: [main]
-    paths: [patch.py, osaka.py, requirements.txt, .github/workflows/release.yml]
+    paths: [patch.py, texts.py, osaka.py, requirements.txt, .github/workflows/release.yml]
   workflow_dispatch:
 
 permissions:
