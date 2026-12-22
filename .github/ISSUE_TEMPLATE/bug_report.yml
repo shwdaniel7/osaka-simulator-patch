@@ -1,0 +1,76 @@
+name: Something looks wrong
+description: Report a problem with the patch or the translation
+body:
+  - type: markdown
+    attributes:
+      value: Please don't attach game files or the patched `tsu_han.exe`. Screenshots are welcome.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what you saw. You can paste screenshots here.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - Running OsakaPatch.exe or patch.py
+        - Opening the game
+        - In the room
+        - TV ads and shopping
+        - Settings screen
+        - Switching window size or fullscreen
+        - Translation or typo
+        - Somewhere else
+    validations:
+      required: true
+  - type: dropdown
+    id: original
+    attributes:
+      label: Does it also happen without the patch?
+      description: "`OsakaPatch.exe --restore` brings back the original game."
+      options:
+        - I haven't checked
+        - Only with the patch
+        - Also in the original game
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Patch version
+      placeholder: v1.1
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windows version
+      options:
+        - Windows 11
+        - Windows 10
+        - Older Windows
+        - Linux with Wine or Proton
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: Graphics card
+      placeholder: NVIDIA GTX 1650, Intel UHD 620...
+    validations:
+      required: true
+  - type: input
+    id: display
+    attributes:
+      label: Screen resolution and scaling
+      description: In Windows, Settings > System > Display.
+      placeholder: 1920x1080, 125%
+  - type: textarea
+    id: log
+    attributes:
+      label: init.log
+      description: If the game doesn't open or shows a black screen, paste the contents of `init.log` from the game folder.
+      render: text
