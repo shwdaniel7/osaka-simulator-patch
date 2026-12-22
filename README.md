@@ -2,6 +2,8 @@
 
 <img src="assets/banner.svg" alt="Ayumu Kasuga's Mail-Order Life: English and modern PC patch" width="100%">
 
+**English** • [Português](README.pt-BR.md)
+
 [Today's offers](#todays-offers) • [How to order](#how-to-order) • [Manual](#the-manual-she-wont-read) • [Returns](#returns) • [Fine print](#the-fine-print) • [Staff](#staff)
 
 </div>
@@ -70,11 +72,12 @@ The patch keeps your original files in `original_jp`, inside the game folder. To
 ## The fine print
 
 - Tested on Windows 10 with an AMD card, at 1920x1080 and 100% scaling. Other scaling settings are untested.
-- I checked all 95 product names as images, but have only seen three of them on the TV in the game. I found no trace of 16 of them in the game's code, so those may never be on sale.
+- I checked all 95 product names as images, but have only seen four of them on the TV in the game. I found no trace of 16 of them in the game's code, so those may never be on sale.
 - Three prices are wrong in the Japanese original, and I left them alone. The Lovely Pillow is advertised at ¥4,200 and costs ¥4,800, the Hard Hat is advertised at ¥3,500 and costs ¥350, and "It's a Hat, na no da" is advertised at ¥5,280 and costs nothing.
 - Your antivirus may complain about `OsakaPatch.exe` or the patched `tsu_han.exe`. The first is a Python script packed into a program, the second is a modified program. You can also run the script yourself, as explained below.
 - To check your download, run `Get-FileHash OsakaPatch.exe` in PowerShell. It should match the SHA-256 next to the file on the [release page](../../releases/latest).
 - If your version of the game is different, the patch stops before changing anything.
+- [OsakaSimulatorRecomp](https://github.com/carvalho-xx/OsakaSimulatorRecomp), a separate port for Linux and Windows, expects the original game files. Give it an unpatched copy.
 
 If something looks wrong, open an issue.
 
